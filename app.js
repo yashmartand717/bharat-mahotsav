@@ -2,19 +2,21 @@
   'use strict';
 
   const STORAGE_KEYS = {
-    DRAFT: 'tak_invoice_draft_v2',
-    HISTORY: 'tak_invoice_history_v1',
-    SELLER: 'tak_invoice_seller_v1'
+    DRAFT: 'bm_invoice_draft_v1',
+    HISTORY: 'bm_invoice_history_v1',
+    IMPORTED: 'bm_invoice_imported_v1',
+    OWNER: 'bm_invoice_owner_v1',
+    SELLER: 'bm_invoice_seller_v1'
   };
 
   const DEFAULT_LOGO_SRC = 'assets/logo.jpg';
 
   const DEFAULT_SELLER = {
-    name: 'The Art Kommune',
+    name: 'BHARAT MAHOTSAV FESTIVALS LLP',
     addr1: '250, Ground Floor, Kailash Hills, East of Kailash',
     addr2: 'New Delhi 110065, India',
     mobile: '+91 98990 97791',
-    gstin: '07BLJPS6061G2ZS',
+    gstin: '07ABBFB9756C1ZH',
     state: 'Delhi',
     stateCode: '07',
     email: 'theartkommune1@gmail.com',
@@ -314,9 +316,44 @@
     }
   }
 
+  function loadImported() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.IMPORTED);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveImported(list) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.IMPORTED, JSON.stringify(list));
+    } catch {
+      alert('Could not save imported invoices (browser storage limit reached).');
+    }
+  }
+
+  function loadDeviceOwner() {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.OWNER) || '';
+    } catch {
+      return '';
+    }
+  }
+
+  function saveDeviceOwner(name) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.OWNER, String(name || ''));
+    } catch {
+      // ignore
+    }
+  }
+
   // Application State
   let state = loadDraft();
   let zoomMode = 'fit'; // 'fit' | number (e.g. 0.85, 1)
+  let activeHistoryTab = 'mine'; // 'mine' | 'imported'
 
   // DOM References
   const el = {
@@ -398,6 +435,11 @@
     btnHistory: document.getElementById('btn-history'),
     historyCount: document.getElementById('history-count'),
     historyModal: document.getElementById('history-modal'),
+    historyTabs: document.getElementById('history-tabs'),
+    histMineCount: document.getElementById('hist-mine-count'),
+    histImportedCount: document.getElementById('hist-imported-count'),
+    inpDeviceOwner: document.getElementById('inp-device-owner'),
+    historyImportStatus: document.getElementById('history-import-status'),
     historyList: document.getElementById('history-list'),
     btnCloseHistory: document.getElementById('btn-close-history'),
     btnExportJson: document.getElementById('btn-export-json'),
@@ -551,7 +593,7 @@
           <div class="inv-title-accent"></div>
         </div>
         <div class="inv-logo-wrap">
-          <img src="${DEFAULT_LOGO_SRC}" alt="The Art Kommune Logo" />
+          <img src="${DEFAULT_LOGO_SRC}" alt="Bharat Mahotsav Festivals LLP Logo" />
         </div>
       </div>
       <div class="inv-red-rule"></div>
@@ -726,7 +768,7 @@
           <div class="inv-decl-text">${escapeHtml(state.seller.declaration || '')}</div>
         </div>
         <div class="inv-auth-col">
-          <div class="inv-for-company">For ${escapeHtml(state.seller.name || 'The Art Kommune')}</div>
+          <div class="inv-for-company">For ${escapeHtml(state.seller.name || 'BHARAT MAHOTSAV FESTIVALS LLP')}</div>
           <div class="inv-sign-img-slot">${signImgHtml}</div>
           <div class="inv-auth-label">${escapeHtml(state.seller.signatoryLabel || 'Authorised signatory')}</div>
         </div>
@@ -808,7 +850,7 @@
         </div>
         <div class="inv-table-body">
           <div class="inv-watermark">
-            <img src="${DEFAULT_LOGO_SRC}" alt="" style="opacity:0.13;width:58%;" />
+            <img src="${DEFAULT_LOGO_SRC}" alt="" style="opacity:0.14;width:72%;" />
           </div>
           <div class="inv-col-guides" aria-hidden="true">
             <div class="col-sno"></div>
@@ -1056,7 +1098,11 @@
   }
 
   function updateHistoryBadge() {
-    el.historyCount.textContent = String(loadHistory().length);
+    const mine = loadHistory().length;
+    const imported = loadImported().length;
+    el.historyCount.textContent = String(mine + imported);
+    if (el.histMineCount) el.histMineCount.textContent = String(mine);
+    if (el.histImportedCount) el.histImportedCount.textContent = String(imported);
   }
 
   // Zoom Handling
@@ -1399,6 +1445,7 @@
       const entry = {
         savedId: uid(),
         savedAt: new Date().toISOString(),
+        savedBy: loadDeviceOwner().trim(),
         grandTotal: calc.grandTotal,
         data: JSON.parse(JSON.stringify(state))
       };
@@ -1422,7 +1469,20 @@
     });
 
     // History Modal
+    el.inpDeviceOwner.value = loadDeviceOwner();
+    el.inpDeviceOwner.addEventListener('input', () => {
+      saveDeviceOwner(el.inpDeviceOwner.value);
+    });
+
+    el.historyTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-hist-tab]');
+      if (!btn) return;
+      activeHistoryTab = btn.dataset.histTab;
+      renderHistoryModal();
+    });
+
     el.btnHistory.addEventListener('click', () => {
+      el.historyImportStatus.classList.add('hidden');
       renderHistoryModal();
       el.historyModal.classList.remove('hidden');
     });
@@ -1435,43 +1495,132 @@
       if (e.target === el.historyModal) el.historyModal.classList.add('hidden');
     });
 
-    el.btnExportJson.addEventListener('click', () => {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        draft: state,
-        history: loadHistory()
-      };
+    function downloadJsonFile(filename, payload) {
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `the_art_kommune_invoices_${todayISODate()}.json`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    el.btnExportJson.addEventListener('click', () => {
+      const owner = loadDeviceOwner().trim();
+      const history = loadHistory().map((item) => ({
+        ...item,
+        savedBy: item.savedBy || owner
+      }));
+      const payload = {
+        type: 'bm_invoice_backup',
+        exportedAt: new Date().toISOString(),
+        exportedBy: owner,
+        history,
+        imported: loadImported()
+      };
+      const tag = owner ? `${owner.replace(/[^a-zA-Z0-9_-]/g, '_')}_` : '';
+      downloadJsonFile(`bharat_mahotsav_${tag}invoices_${todayISODate()}.json`, payload);
     });
 
-    el.inpImportJson.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+    function normalizeIncomingEntry(raw, fallbackAuthor) {
+      if (!raw || typeof raw !== 'object') return null;
+      if (raw.data && Array.isArray(raw.data.items)) {
+        const calc = calculateTotals(raw.data);
+        return {
+          savedId: raw.savedId || uid(),
+          savedAt: raw.savedAt || new Date().toISOString(),
+          savedBy: raw.savedBy || fallbackAuthor || 'Shared File',
+          importedAt: new Date().toISOString(),
+          grandTotal: Number.isFinite(Number(raw.grandTotal)) ? Number(raw.grandTotal) : calc.grandTotal,
+          data: raw.data
+        };
+      }
+      if (Array.isArray(raw.items)) {
+        const calc = calculateTotals(raw);
+        return {
+          savedId: uid(),
+          savedAt: new Date().toISOString(),
+          savedBy: fallbackAuthor || 'Shared File',
+          importedAt: new Date().toISOString(),
+          grandTotal: calc.grandTotal,
+          data: raw
+        };
+      }
+      return null;
+    }
+
+    function entryFingerprint(entry) {
+      const d = entry.data || {};
+      return `${d.invoiceNo || ''}|${d.clientName || ''}|${d.invoiceDate || ''}|${entry.grandTotal || 0}`;
+    }
+
+    el.inpImportJson.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      const existingImported = loadImported();
+      const seenIds = new Set(existingImported.map((x) => x.savedId).filter(Boolean));
+      const seenPrints = new Set(existingImported.map(entryFingerprint));
+
+      let addedCount = 0;
+      let skippedCount = 0;
+      let invalidCount = 0;
+
+      for (const file of files) {
         try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          if (Array.isArray(parsed.history)) {
-            saveHistory(parsed.history);
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const fallbackAuthor =
+            (parsed && (parsed.exportedBy || parsed.savedBy)) ||
+            file.name.replace(/\.json$/i, '');
+
+          let rawList = [];
+          if (Array.isArray(parsed)) {
+            rawList = parsed;
+          } else if (parsed && (parsed.type === 'bm_single_invoice' || parsed.type === 'tak_single_invoice') && parsed.invoice) {
+            rawList = [parsed.invoice];
+          } else if (parsed && (Array.isArray(parsed.history) || Array.isArray(parsed.imported))) {
+            rawList = [...(parsed.history || []), ...(parsed.imported || [])];
+          } else if (parsed && (parsed.data || parsed.items)) {
+            rawList = [parsed];
+          } else if (parsed && parsed.draft && Array.isArray(parsed.draft.items)) {
+            rawList = [parsed.draft];
           }
-          if (parsed.draft && parsed.draft.items) {
-            state = { ...createDefaultInvoice(loadSavedSeller()), ...parsed.draft };
-            syncFormInputs();
-            renderPreview();
+
+          if (!rawList.length) {
+            invalidCount++;
+            continue;
           }
-          renderHistoryModal();
-          updateHistoryBadge();
+
+          rawList.forEach((raw) => {
+            const normalized = normalizeIncomingEntry(raw, fallbackAuthor);
+            if (!normalized) return;
+            const fp = entryFingerprint(normalized);
+            if ((normalized.savedId && seenIds.has(normalized.savedId)) || seenPrints.has(fp)) {
+              skippedCount++;
+              return;
+            }
+            seenIds.add(normalized.savedId);
+            seenPrints.add(fp);
+            existingImported.unshift(normalized);
+            addedCount++;
+          });
         } catch {
-          alert('Invalid backup JSON file.');
+          invalidCount++;
         }
-      };
-      reader.readAsText(file);
+      }
+
+      saveImported(existingImported);
+      activeHistoryTab = 'imported';
+      renderHistoryModal();
+      updateHistoryBadge();
+
+      const parts = [`Merged ${addedCount} invoice(s) into Imported / Team`];
+      if (skippedCount) parts.push(`${skippedCount} duplicate(s) skipped`);
+      if (invalidCount) parts.push(`${invalidCount} invalid file(s)`);
+      el.historyImportStatus.textContent = `${parts.join(' · ')}.`;
+      el.historyImportStatus.classList.remove('hidden');
+
       e.target.value = '';
     });
 
@@ -1513,35 +1662,71 @@
   }
 
   function renderHistoryModal() {
-    const history = loadHistory();
-    if (!history.length) {
-      el.historyList.innerHTML =
-        '<p class="muted" style="text-align:center;padding:24px 0;">No saved invoices yet. Click <strong>Save</strong> in the top bar to store an invoice here.</p>';
+    const isImportedTab = activeHistoryTab === 'imported';
+    el.historyTabs.querySelectorAll('.modal-tab-btn').forEach((btn) => {
+      const active = btn.dataset.histTab === activeHistoryTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+
+    const list = isImportedTab ? loadImported() : loadHistory();
+    updateHistoryBadge();
+
+    if (!list.length) {
+      el.historyList.innerHTML = isImportedTab
+        ? '<p class="muted" style="text-align:center;padding:24px 0;">No imported/team invoices yet. Click <strong>Import / Merge</strong> above to add invoices shared from another device without overwriting yours.</p>'
+        : '<p class="muted" style="text-align:center;padding:24px 0;">No saved invoices yet. Click <strong>Save</strong> in the top bar to store an invoice here.</p>';
       return;
     }
 
     el.historyList.innerHTML = '';
-    history.forEach((entry, idx) => {
+    list.forEach((entry, idx) => {
       const d = entry.data || {};
       const row = document.createElement('div');
       row.className = 'history-item';
+      const byBadge = entry.savedBy
+        ? `<span class="history-tag">By: ${escapeHtml(entry.savedBy)}</span>`
+        : '';
+
+      const actionButtons = isImportedTab
+        ? `
+          <button type="button" class="btn btn-xs btn-secondary" data-hist-load="${idx}">Load</button>
+          <button type="button" class="btn btn-xs btn-ghost" data-hist-copy="${idx}" title="Copy to My Saved">Copy to Mine</button>
+          <button type="button" class="btn btn-xs btn-danger-ghost" data-hist-del="${idx}">Delete</button>
+        `
+        : `
+          <button type="button" class="btn btn-xs btn-secondary" data-hist-load="${idx}">Load</button>
+          <button type="button" class="btn btn-xs btn-ghost" data-hist-share="${idx}" title="Export single invoice JSON to share">Share</button>
+          <button type="button" class="btn btn-xs btn-danger-ghost" data-hist-del="${idx}">Delete</button>
+        `;
+
       row.innerHTML = `
         <div class="history-meta">
-          <h3>${escapeHtml(d.invoiceNo || 'No.')} · ${escapeHtml(d.clientName || 'Unnamed Client')}</h3>
+          <h3>${escapeHtml(d.invoiceNo || 'No.')} · ${escapeHtml(d.clientName || 'Unnamed Client')}${byBadge}</h3>
           <p>${escapeHtml(d.project || 'No project')} · ${formatDisplayDate(d.invoiceDate)} · <strong>₹ ${formatINR(entry.grandTotal || 0)}</strong></p>
         </div>
-        <div class="history-btns">
-          <button type="button" class="btn btn-xs btn-secondary" data-hist-load="${idx}">Load</button>
-          <button type="button" class="btn btn-xs btn-danger-ghost" data-hist-del="${idx}">Delete</button>
-        </div>
+        <div class="history-btns">${actionButtons}</div>
       `;
       el.historyList.appendChild(row);
     });
 
+    if (isImportedTab && list.length > 0) {
+      const clearWrap = document.createElement('div');
+      clearWrap.className = 'modal-footer-bar';
+      clearWrap.innerHTML = '<button type="button" id="btn-clear-imported" class="btn btn-xs btn-danger-ghost">Clear All Imported</button>';
+      el.historyList.appendChild(clearWrap);
+      clearWrap.querySelector('#btn-clear-imported').addEventListener('click', () => {
+        saveImported([]);
+        el.historyImportStatus.classList.add('hidden');
+        renderHistoryModal();
+      });
+    }
+
     el.historyList.querySelectorAll('[data-hist-load]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.histLoad);
-        const item = loadHistory()[idx];
+        const currentList = isImportedTab ? loadImported() : loadHistory();
+        const item = currentList[idx];
         if (!item || !item.data) return;
         state = {
           ...createDefaultInvoice(loadSavedSeller()),
@@ -1554,14 +1739,58 @@
       });
     });
 
+    el.historyList.querySelectorAll('[data-hist-share]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.histShare);
+        const item = loadHistory()[idx];
+        if (!item) return;
+        const owner = loadDeviceOwner().trim();
+        const sharedEntry = { ...item, savedBy: item.savedBy || owner || 'Shared Device' };
+        const d = sharedEntry.data || {};
+        const safeInv = (d.invoiceNo || 'invoice').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const payload = {
+          type: 'bm_single_invoice',
+          exportedAt: new Date().toISOString(),
+          exportedBy: sharedEntry.savedBy,
+          invoice: sharedEntry
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `invoice_${safeInv}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    });
+
+    el.historyList.querySelectorAll('[data-hist-copy]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.histCopy);
+        const item = loadImported()[idx];
+        if (!item) return;
+        const mine = loadHistory();
+        mine.unshift({ ...item, savedId: uid(), savedAt: new Date().toISOString() });
+        saveHistory(mine);
+        updateHistoryBadge();
+        btn.textContent = 'Copied ✓';
+        btn.disabled = true;
+      });
+    });
+
     el.historyList.querySelectorAll('[data-hist-del]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.histDel);
-        const list = loadHistory();
-        list.splice(idx, 1);
-        saveHistory(list);
+        if (isImportedTab) {
+          const imported = loadImported();
+          imported.splice(idx, 1);
+          saveImported(imported);
+        } else {
+          const mine = loadHistory();
+          mine.splice(idx, 1);
+          saveHistory(mine);
+        }
         renderHistoryModal();
-        updateHistoryBadge();
       });
     });
   }

@@ -1,23 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#9e0b16" />
-  <title>The Art Kommune — Tax Invoice Generator</title>
+  <meta name="theme-color" content="#d97706" />
+  <title>Bharat Mahotsav Festivals LLP — Tax Invoice Generator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
+
 <body>
   <!-- Mobile Sticky View Switcher (Shown <= 1050px) -->
   <nav class="mobile-nav-bar no-print" aria-label="Mobile view switch">
     <div class="mobile-tabs" role="tablist">
-      <button type="button" id="btn-mobile-edit" class="mobile-tab-btn active" role="tab" aria-selected="true">Edit Invoice</button>
-      <button type="button" id="btn-mobile-preview" class="mobile-tab-btn" role="tab" aria-selected="false">Preview A4</button>
+      <button type="button" id="btn-mobile-edit" class="mobile-tab-btn active" role="tab" aria-selected="true">Edit
+        Invoice</button>
+      <button type="button" id="btn-mobile-preview" class="mobile-tab-btn" role="tab" aria-selected="false">Preview
+        A4</button>
     </div>
     <div class="mobile-total-pill" id="mobile-total-pill">₹ 0.00</div>
   </nav>
@@ -27,15 +31,16 @@
     <aside class="editor-panel no-print" aria-label="Invoice Editor">
       <header class="editor-header">
         <div class="brand-badge">
-          <img src="assets/logo.jpg" alt="The Art Kommune" class="brand-thumb" />
+          <img src="assets/logo.jpg" alt="Bharat Mahotsav Festivals LLP" class="brand-thumb" />
           <div>
             <h1>Invoice Generator</h1>
-            <p>The Art Kommune · GST Billing</p>
+            <p>Bharat Mahotsav Festivals LLP · GST Billing</p>
           </div>
         </div>
         <div class="header-actions">
           <button type="button" id="btn-new" class="btn btn-ghost" title="Start a new invoice">New</button>
-          <button type="button" id="btn-history" class="btn btn-ghost" title="View saved invoices">History (<span id="history-count">0</span>)</button>
+          <button type="button" id="btn-history" class="btn btn-ghost" title="View saved invoices">History (<span
+              id="history-count">0</span>)</button>
           <button type="button" id="btn-save" class="btn btn-secondary" title="Save invoice locally">Save</button>
           <button type="button" id="btn-print" class="btn btn-primary" title="Print or Save as PDF">Print / PDF</button>
         </div>
@@ -69,7 +74,8 @@
               <textarea id="inp-client-address" rows="2" placeholder="Enter client address"></textarea>
             </div>
             <div class="field span-2">
-              <label for="inp-client-gstin">Client GSTIN <span class="muted">(optional — shown on invoice only if filled)</span></label>
+              <label for="inp-client-gstin">Client GSTIN <span class="muted">(optional — shown on invoice only if
+                  filled)</span></label>
               <input type="text" id="inp-client-gstin" placeholder="Enter client GSTIN (optional)" />
             </div>
           </div>
@@ -110,7 +116,8 @@
                 <button type="button" class="pill-btn active" data-rate="18">18%</button>
                 <button type="button" class="pill-btn" data-rate="28">28%</button>
                 <div class="custom-rate-wrap">
-                  <input type="number" id="inp-gst-rate" min="0" max="100" step="0.01" value="18" aria-label="Custom GST rate percentage" />
+                  <input type="number" id="inp-gst-rate" min="0" max="100" step="0.01" value="18"
+                    aria-label="Custom GST rate percentage" />
                   <span>%</span>
                 </div>
               </div>
@@ -154,7 +161,8 @@
               <button type="button" class="pill-btn" data-adv-pct="50">50%</button>
               <button type="button" class="pill-btn" id="btn-adv-custom-pct">Custom %</button>
               <div class="custom-rate-wrap">
-                <input type="number" id="inp-advance-pct-custom" min="0" max="100" step="0.01" placeholder="Custom" aria-label="Custom advance percentage" />
+                <input type="number" id="inp-advance-pct-custom" min="0" max="100" step="0.01" placeholder="Custom"
+                  aria-label="Custom advance percentage" />
                 <span>%</span>
               </div>
             </div>
@@ -178,11 +186,16 @@
 
           <div class="calc-summary-box" id="calc-summary-box">
             <div class="sum-line"><span>Subtotal</span><strong id="sum-subtotal">₹ 0.00</strong></div>
-            <div class="sum-line hidden is-adv-sum" id="sum-adv-before-line"><span id="sum-adv-before-label">Less: Advance</span><strong id="sum-adv-before-val">-₹ 0.00</strong></div>
-            <div class="sum-line hidden" id="sum-net-taxable-line"><span>Taxable Balance</span><strong id="sum-net-taxable-val">₹ 0.00</strong></div>
-            <div class="sum-line" id="sum-tax-line-1"><span id="sum-tax-label-1">IGST (18%)</span><strong id="sum-tax-val-1">₹ 0.00</strong></div>
-            <div class="sum-line hidden" id="sum-tax-line-2"><span id="sum-tax-label-2">SGST (9%)</span><strong id="sum-tax-val-2">₹ 0.00</strong></div>
-            <div class="sum-line hidden is-adv-sum" id="sum-adv-after-line"><span id="sum-adv-after-label">Less: Advance</span><strong id="sum-adv-after-val">-₹ 0.00</strong></div>
+            <div class="sum-line hidden is-adv-sum" id="sum-adv-before-line"><span id="sum-adv-before-label">Less:
+                Advance</span><strong id="sum-adv-before-val">-₹ 0.00</strong></div>
+            <div class="sum-line hidden" id="sum-net-taxable-line"><span>Taxable Balance</span><strong
+                id="sum-net-taxable-val">₹ 0.00</strong></div>
+            <div class="sum-line" id="sum-tax-line-1"><span id="sum-tax-label-1">IGST (18%)</span><strong
+                id="sum-tax-val-1">₹ 0.00</strong></div>
+            <div class="sum-line hidden" id="sum-tax-line-2"><span id="sum-tax-label-2">SGST (9%)</span><strong
+                id="sum-tax-val-2">₹ 0.00</strong></div>
+            <div class="sum-line hidden is-adv-sum" id="sum-adv-after-line"><span id="sum-adv-after-label">Less:
+                Advance</span><strong id="sum-adv-after-val">-₹ 0.00</strong></div>
             <div class="sum-line total"><span>Final Payable (INR)</span><strong id="sum-total">₹ 0.00</strong></div>
           </div>
 
@@ -266,7 +279,8 @@
           <span id="zoom-label">Fit</span>
           <button type="button" id="btn-zoom-in" class="btn btn-xs btn-ghost" title="Zoom in">+</button>
           <button type="button" id="btn-zoom-fit" class="btn btn-xs btn-ghost">Fit</button>
-          <button type="button" id="btn-preview-print" class="btn btn-xs btn-primary mobile-only-btn">Print / PDF</button>
+          <button type="button" id="btn-preview-print" class="btn btn-xs btn-primary mobile-only-btn">Print /
+            PDF</button>
         </div>
       </div>
 
@@ -279,19 +293,35 @@
   </div>
 
   <!-- Saved History Modal -->
-  <div class="modal-backdrop hidden no-print" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+  <div class="modal-backdrop hidden no-print" id="history-modal" role="dialog" aria-modal="true"
+    aria-labelledby="history-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="history-modal-title">Saved Invoices</h2>
         <div class="modal-actions">
-          <button type="button" id="btn-export-json" class="btn btn-xs btn-secondary">Export Backup</button>
-          <label class="btn btn-xs btn-ghost file-btn">
-            Import Backup
-            <input type="file" id="inp-import-json" accept="application/json" hidden />
+          <button type="button" id="btn-export-json" class="btn btn-xs btn-secondary">Export All</button>
+          <label class="btn btn-xs btn-primary file-btn">
+            Import / Merge
+            <input type="file" id="inp-import-json" accept="application/json" multiple hidden />
           </label>
           <button type="button" id="btn-close-history" class="btn btn-xs btn-ghost">Close</button>
         </div>
       </div>
+      <div class="modal-subbar">
+        <div class="modal-tabs" id="history-tabs" role="tablist">
+          <button type="button" class="modal-tab-btn active" data-hist-tab="mine" role="tab" aria-selected="true">
+            My Saved (<span id="hist-mine-count">0</span>)
+          </button>
+          <button type="button" class="modal-tab-btn" data-hist-tab="imported" role="tab" aria-selected="false">
+            Imported / Team (<span id="hist-imported-count">0</span>)
+          </button>
+        </div>
+        <div class="modal-owner-wrap">
+          <label for="inp-device-owner">Your Name</label>
+          <input type="text" id="inp-device-owner" placeholder="Optional (for sharing)" />
+        </div>
+      </div>
+      <div class="import-status-banner hidden" id="history-import-status"></div>
       <div class="modal-body" id="history-list"></div>
     </div>
   </div>
@@ -299,4 +329,5 @@
   <div id="measure-sandbox" class="measure-sandbox no-print" aria-hidden="true"></div>
   <script src="app.js"></script>
 </body>
+
 </html>
