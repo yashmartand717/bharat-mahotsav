@@ -724,8 +724,8 @@ input[type="range"] {
 }
 
 .inv-client-col {
+  min-width: 0;
   padding: 13px 14px 14px 8px;
-  border-right: 1px solid var(--grid-border);
 }
 
 .inv-label-red {
@@ -760,7 +760,9 @@ input[type="range"] {
 }
 
 .inv-seller-col {
+  min-width: 0;
   padding: 13px 8px 14px 14px;
+  border-left: 1px solid var(--grid-border);
   text-align: right;
   font-size: 9.2pt;
   line-height: 1.55;
@@ -786,6 +788,7 @@ input[type="range"] {
 }
 
 .inv-meta-cell {
+  min-width: 0;
   padding: 10px 12px 11px 8px;
 }
 
@@ -841,8 +844,10 @@ input[type="range"] {
 
 .inv-table-head {
   display: grid;
-  grid-template-columns: var(--col-sno) var(--col-desc) var(--col-hsn) var(--col-qty) var(--col-rate) var(--col-amt);
+  grid-template-columns: 7% 38% 7% 8.5% 18.5% 21%;
   background: var(--table-head-dark);
+  border-left: 1px solid var(--table-head-dark);
+  border-right: 1px solid var(--brand-red);
   color: #ffffff;
   font-size: 8.5pt;
   font-weight: 700;
@@ -850,6 +855,7 @@ input[type="range"] {
 }
 
 .inv-table-head > div {
+  min-width: 0;
   padding: 10px 6px;
   text-align: center;
   display: flex;
@@ -896,9 +902,13 @@ input[type="range"] {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: var(--col-sno) var(--col-desc) var(--col-hsn) var(--col-qty) var(--col-rate) var(--col-amt);
+  grid-template-columns: 7% 38% 7% 8.5% 18.5% 21%;
   pointer-events: none;
   z-index: 1;
+}
+
+.inv-col-guides > div {
+  min-width: 0;
 }
 
 .inv-col-guides > div + div {
@@ -912,13 +922,14 @@ input[type="range"] {
 
 .inv-item-row {
   display: grid;
-  grid-template-columns: var(--col-sno) var(--col-desc) var(--col-hsn) var(--col-qty) var(--col-rate) var(--col-amt);
+  grid-template-columns: 7% 38% 7% 8.5% 18.5% 21%;
   font-size: 9.2pt;
   color: #161616;
   line-height: 1.42;
 }
 
 .inv-item-row > div {
+  min-width: 0;
   padding: 10px 8px 6px;
   word-break: break-word;
 }
@@ -949,17 +960,18 @@ input[type="range"] {
 /* Totals Section */
 .inv-totals-grid {
   display: grid;
-  grid-template-columns: calc(var(--col-sno) + var(--col-desc) + var(--col-hsn)) calc(var(--col-qty) + var(--col-rate) + var(--col-amt));
+  grid-template-columns: 52% 48%;
   border-left: 1px solid var(--grid-border);
   border-right: 1px solid var(--grid-border);
   border-bottom: 1px solid var(--grid-border);
 }
 
 .inv-totals-blank {
-  border-right: 1px solid var(--grid-border);
+  min-width: 0;
 }
 
 .inv-totals-rows {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -977,17 +989,20 @@ input[type="range"] {
 }
 
 .inv-total-label {
+  min-width: 0;
   padding: 9px 12px;
   text-align: right;
   font-weight: 700;
-  border-right: 1px solid var(--grid-border);
+  border-left: 1px solid var(--grid-border);
 }
 
 .inv-total-val {
+  min-width: 0;
   padding: 9px 10px;
   text-align: right;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  border-left: 1px solid var(--grid-border);
 }
 
 .inv-total-row.is-advance .inv-total-label {
@@ -1039,8 +1054,8 @@ input[type="range"] {
 }
 
 .inv-decl-col {
+  min-width: 0;
   padding: 12px 14px 12px 10px;
-  border-right: 1px solid var(--grid-border);
 }
 
 .inv-decl-text {
@@ -1050,7 +1065,9 @@ input[type="range"] {
 }
 
 .inv-auth-col {
+  min-width: 0;
   padding: 12px 12px 10px;
+  border-left: 1px solid var(--grid-border);
   display: flex;
   flex-direction: column;
   align-items: center;
