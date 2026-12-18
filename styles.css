@@ -963,7 +963,7 @@ input[type="range"] {
   grid-template-columns: 52% 48%;
   border-left: 1px solid var(--grid-border);
   border-right: 1px solid var(--grid-border);
-  border-bottom: 1px solid var(--grid-border);
+  overflow: hidden;
 }
 
 .inv-totals-blank {
@@ -982,6 +982,7 @@ input[type="range"] {
   grid-template-columns: 56.25% 43.75%;
   font-size: 9.5pt;
   color: #161616;
+  overflow: hidden;
 }
 
 .inv-total-row + .inv-total-row {
@@ -1029,9 +1030,10 @@ input[type="range"] {
 
 /* Amount in Words */
 .inv-words-box {
-  border-left: 1px solid var(--grid-border);
-  border-right: 1px solid var(--grid-border);
-  border-bottom: 1px solid var(--grid-border);
+  position: relative;
+  z-index: 2;
+  border: 1px solid var(--grid-border);
+  border-bottom: none;
   padding: 10px 10px 12px;
   min-height: 52px;
 }
@@ -1045,11 +1047,11 @@ input[type="range"] {
 
 /* Declaration & Signatory */
 .inv-sign-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 58.5% 41.5%;
-  border-left: 1px solid var(--grid-border);
-  border-right: 1px solid var(--grid-border);
-  border-bottom: 1px solid var(--grid-border);
+  border: 1px solid var(--grid-border);
   min-height: 92px;
 }
 
